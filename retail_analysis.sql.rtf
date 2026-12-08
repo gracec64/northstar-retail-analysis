@@ -1,0 +1,101 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2868
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 \
+-- =========================================\
+-- PROJECT: Northstar Retail Sales Analysis\
+-- DATABASE: Northstar Retail\
+-- TOOL: SQLite Online\
+-- PURPOSE: Analyze retail sales and customer behavior\
+-- =========================================\
+\
+\
+-- BUSINESS QUESTION 1:\
+-- Which products generate the most revenue?\
+\
+SELECT\
+    product_name,\
+    SUM(quantity) AS total_units_sold,\
+    SUM(quantity * price) AS total_revenue\
+FROM order_items AS oi\
+INNER JOIN products AS p\
+    ON oi.product_id = p.product_id\
+GROUP BY product_name\
+ORDER BY total_revenue DESC;\
+\
+Finding: Laptops generated the highest revenue despite selling fewer units than monitors\
+Rec: To maintain laptop inventory depending on demand needs\
+\
+\
+-- BUSINESS QUESTION 2:\
+-- Which products sell the most units?\
+\
+SELECT\
+    product_name,\
+    SUM(quantity) AS total_units_sold\
+FROM order_items AS oi\
+INNER JOIN products AS p\
+    ON oi.product_id = p.product_id\
+GROUP BY product_name\
+ORDER BY total_units_sold DESC;\
+\
+-- BUSINESS QUESTION 3:\
+-- Which customers spend the most?\
+\
+SELECT\
+    first_name,\
+    last_name,\
+    SUM(quantity * price) AS total_spending\
+FROM customers AS c\
+INNER JOIN orders AS o\
+    ON c.customer_id = o.customer_id\
+INNER JOIN order_items AS oi\
+    ON o.order_id = oi.order_id\
+INNER JOIN products AS p\
+    ON oi.product_id = p.product_id\
+GROUP BY c.customer_id, first_name, last_name\
+ORDER BY total_spending DESC;\
+\
+-- BUSINESS QUESTION 4:\
+-- Which customers have never placed an order?\
+\
+SELECT\
+    c.customer_id,\
+    first_name,\
+    last_name\
+FROM customers AS c\
+LEFT JOIN orders AS o\
+    ON c.customer_id = o.customer_id\
+WHERE o.customer_id IS NULL;\
+\
+-- BUSINESS QUESTION 5:\
+-- Which product categories generate the most revenue?\
+\
+SELECT\
+    category,\
+    SUM(quantity * price) AS total_revenue\
+FROM products AS p\
+INNER JOIN order_items AS oi\
+    ON p.product_id = oi.product_id\
+GROUP BY category\
+ORDER BY total_revenue DESC;\
+\
+-- BUSINESS QUESTION 6:\
+-- What is the average order value?\
+\
+SELECT\
+    ROUND(AVG(order_total), 2) AS average_order_value\
+FROM (\
+    SELECT\
+        order_id,\
+        SUM(quantity * price) AS order_total\
+    FROM order_items AS oi\
+    INNER JOIN products AS p\
+        ON oi.product_id = p.product_id\
+    GROUP BY order_id\
+) AS order_totals;\
+}
